@@ -1,6 +1,6 @@
 # 🧩 Rebus Puzzle Game
 
-A web-based party game where two teams race to guess a well-known English saying from **three pictures**. It is designed for a mixed-age or older immigrant audience and uses everyday visuals and classic idioms, with no slang and no tricky phonetic puns.
+A web-based party game where two teams race to guess a well-known English saying from **three pictures**. It is designed for a mixed-age and uses everyday visuals and classic idioms, with no slang and no tricky phonetic puns.
 
 Example: 🐟 + 💧 + ❌ → *"Fish out of water"*
 
