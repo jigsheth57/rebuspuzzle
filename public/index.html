@@ -23,7 +23,7 @@
     <button class="mode" data-mode="advanced">🔥 Advanced</button>
   </div>
   <button id="startBtn" class="big start">▶ START GAME</button>
-  <p class="keys">Keys: <b>1</b> Team 1 correct · <b>2</b> Team 2 correct · <b>S</b> Skip · <b>R</b> Reveal answer · <b>Space</b> Pause</p>
+  <p class="keys">Keys: <b>1</b> Team 1 correct · <b>2</b> Team 2 correct · <b>S</b> Skip · <b>H</b> Hint · <b>R</b> Reveal answer · <b>Space</b> Pause</p>
 </section>
 
 <!-- GAME SCREEN -->
@@ -42,12 +42,18 @@
       <div class="img" id="i1"></div>
       <div class="img" id="i2"></div>
     </div>
-    <div class="answer" id="answer"></div>
+    <div class="info">
+      <div class="answer" id="answer"></div>
+      <div class="hints" id="hints">
+        <div class="hint hidden"></div><div class="hint hidden"></div><div class="hint hidden"></div>
+      </div>
+    </div>
   </main>
 
   <footer>
     <button id="c1" class="act t1">✔ <span id="b1"></span> got it</button>
     <button id="skip" class="act skip">⏭ Skip</button>
+    <button id="hint" class="act hintbtn">💡 Hint</button>
     <button id="reveal" class="act reveal">👁 Answer</button>
     <button id="c2" class="act t2">✔ <span id="b2"></span> got it</button>
   </footer>
@@ -78,6 +84,7 @@
 </section>
 
 <script src="puzzles.js"></script>
+<script src="hints.js"></script>
 <script src="qr.js"></script>
 <script src="game.js"></script>
 </body>

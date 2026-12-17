@@ -32,13 +32,23 @@
       card.classList.remove("idle");
       [...$("icons").children].forEach((el, i) => { el.textContent = s.puzzle.icons[i]; });
       $("ans").textContent = s.puzzle.answer;
+      [...$("notes").children].forEach((el, i) => {
+        el.lastChild.textContent = s.puzzle.hints[i];
+        el.classList.toggle("posted", !!s.posted[i]);
+      });
     } else {
       card.classList.add("idle");
       [...$("icons").children].forEach(el => { el.textContent = "?"; });
       $("ans").textContent = "—";
+      [...$("notes").children].forEach(el => { el.lastChild.textContent = "…"; el.classList.remove("posted"); });
     }
 
     $("team1").disabled = $("team2").disabled = $("skip").disabled = !playing;
+    [1, 2, 3].forEach(n => {
+      const posted = !!(s.posted && s.posted[n - 1]);
+      $("h" + n).disabled = !playing || posted;
+      $("h" + n).textContent = (posted ? "✓ " : "💡 ") + n;
+    });
     $("pause").disabled = !(screenOnline && (s.phase === "playing" || s.phase === "paused"));
     $("pause").textContent = s.phase === "paused" ? "▶ Resume" : "⏸ Pause";
 
@@ -55,7 +65,8 @@
   async function act(action) {
     if (navigator.vibrate) navigator.vibrate(30);
     // lock the answer buttons until the screen confirms a new state
-    if (action !== "pause" && action !== "begin") $("team1").disabled = $("team2").disabled = $("skip").disabled = true;
+    if (action.startsWith("hint")) $("h" + action.slice(4)).disabled = true;
+    else if (action !== "pause" && action !== "begin") $("team1").disabled = $("team2").disabled = $("skip").disabled = true;
     try {
       const r = await fetch(`/api/host/${encodeURIComponent(code)}/action`, {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -95,6 +106,7 @@
   $("team2").onclick = () => act("team2");
   $("skip").onclick = () => act("skip");
   $("pause").onclick = () => act("pause");
+  [1, 2, 3].forEach(n => { $("h" + n).onclick = () => act("hint" + n); });
 
   // keep the phone awake while hosting
   async function wake() { try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (e) { /* optional */ } }

@@ -13,6 +13,7 @@
   let seq = 0;                 // increments with every new puzzle (guards against stale taps)
   let rev = 0;                 // increments with every published state
   let banner = "";
+  let hints = [], posted = [false, false, false];
   let sess = null, es = null, hostCount = 0;
 
   // ---------- Sound (Web Audio, no files needed) ----------
@@ -41,6 +42,7 @@
     correct() { beep(784, 0, 0.12, "triangle", 0.3); beep(1175, 0.12, 0.3, "triangle", 0.3); },
     skip() { beep(300, 0, 0.15, "sawtooth", 0.12); },
     tick() { beep(900, 0, 0.06, "square", 0.12); },
+    hint() { beep(988, 0, 0.1, "sine", 0.28); beep(1318, 0.09, 0.22, "sine", 0.28); },
     join() { beep(880, 0, 0.1, "sine", 0.25); beep(1320, 0.1, 0.2, "sine", 0.25); },
     end() { [400, 300, 200].forEach((f, i) => beep(f, i * 0.3, 0.5, "sawtooth", 0.25)); }
   };
@@ -51,8 +53,8 @@
     const p = deck[idx];
     const showP = p && (phase === "playing" || phase === "paused");
     const state = {
-      rev: ++rev, phase, timeLeft, names, scores, seq, locked, banner, mode,
-      puzzle: showP ? { icons: p.slice(0, 3), answer: p[3] } : null
+      rev: ++rev, phase, timeLeft, names, scores, seq, locked, banner, mode, posted,
+      puzzle: showP ? { icons: p.slice(0, 3), answer: p[3], hints } : null
     };
     fetch(`/api/screen/${sess.code}/state?key=${sess.key}`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state)
@@ -103,7 +105,8 @@
     if (m.action === "begin") { beginCountIn(); return; }
     if (m.action === "pause") { togglePause(); return; }
     if (m.seq !== seq) { publish(); return; } // tap meant for an older puzzle: ignore
-    if (m.action === "team1") correct(0);
+    if (/^hint[123]$/.test(m.action)) postHint(Number(m.action.slice(4)) - 1);
+    else if (m.action === "team1") correct(0);
     else if (m.action === "team2") correct(1);
     else if (m.action === "skip") skip();
   }
@@ -134,7 +137,7 @@
   async function startGame(fresh) {
     audio();
     names = [$("name1").value.trim() || "Team 1", $("name2").value.trim() || "Team 2"];
-    scores = [0, 0];
+    scores = [0, 0]; hints = []; posted = [false, false, false]; renderHints();
     deck = shuffle(window.PUZZLES[mode]); idx = 0;
     timeLeft = ROUND_SECONDS; running = false; paused = false; locked = true; banner = "";
     $("tn1").textContent = names[0]; $("tn2").textContent = names[1];
@@ -190,6 +193,7 @@
     const p = deck[idx];
     for (let i = 0; i < 3; i++) $("i" + i).textContent = p[i];
     $("answer").textContent = ""; $("answer").className = "answer";
+    hints = window.buildHints(p[3]); posted = [false, false, false]; renderHints();
     seq++; banner = "";
     publish();
   }
@@ -233,6 +237,19 @@
     sfx.skip(); next();
   }
 
+  function renderHints() {
+    [...$("hints").children].forEach((el, i) => {
+      el.classList.toggle("hidden", !posted[i]);
+      if (posted[i]) { el.textContent = ""; const b = document.createElement("b"); b.textContent = "💡 Hint " + (i + 1) + ":  "; el.append(b, hints[i]); }
+    });
+    $("hint").disabled = posted.every(Boolean);
+  }
+
+  function postHint(i) {
+    if (!running || paused || locked || posted[i]) return;
+    posted[i] = true; sfx.hint(); renderHints(); publish();
+  }
+
   function reveal() {
     if (!running || paused) return;
     $("answer").textContent = deck[idx][3];
@@ -268,6 +285,7 @@
   $("c2").onclick = () => correct(1);
   $("skip").onclick = skip;
   $("reveal").onclick = reveal;
+  $("hint").onclick = () => { const i = posted.indexOf(false); if (i >= 0) postHint(i); };
   window.addEventListener("pagehide", () => {
     if (sess) navigator.sendBeacon(`/api/screen/${sess.code}/close?key=${sess.key}`);
   });
@@ -278,6 +296,7 @@
     if (k === "1") correct(0);
     else if (k === "2") correct(1);
     else if (k === "s" || k === "arrowright") skip();
+    else if (k === "h") { const i = posted.indexOf(false); if (i >= 0) postHint(i); }
     else if (k === "r") reveal();
     else if (k === " ") { e.preventDefault(); togglePause(); }
   });

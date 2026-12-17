@@ -17,7 +17,8 @@ Example: 🐟 + 💧 + ❌ → *"Fish out of water"*
 - **60-second round** with a very large visible countdown and a progress bar. The timer turns red and ticks for the last 10 seconds.
 - **Two modes**: **Easy** (105 puzzles) and **Advanced** (135 puzzles)
 - **Large pictures**, sized to be readable from about 12 feet away on a TV or projector
-- **Phone host**: starting a game shows a unique **QR code**. The host scans it and gets an **index-card view of the live answer**, plus buttons to award the point to whichever team answers first, skip, pause, or start the game. The big screen never shows the answer unless you ask for it.
+- **Phone host**: starting a game shows a unique **QR code**. The host scans it and gets an **index-card view of the live answer**, plus buttons to award the point to whichever team answers first, post a hint, skip, pause, or start the game. The big screen never shows the answer unless you ask for it.
+- **3 pre-written hints for every puzzle** (all 240). The host taps **💡 1**, **💡 2** or **💡 3** on the phone and the hint appears in large text under the pictures for both teams. The hints get more revealing: **1** what the saying means, **2** the word count and first letter, **3** about half the words with blanks for the rest. The host sees all three on the answer card first, so they know what they are posting.
 - **On-screen host buttons** still work too: mark which team got it right, skip, or reveal the answer
 - **Sounds**: a 3-2-1 countdown, a start fanfare, a correct-answer chime, last-10-seconds ticks, and an end buzzer. All are generated in the browser with Web Audio, so there are no audio files.
 - Puzzles are shuffled and don't repeat within a round
@@ -44,7 +45,7 @@ Open http://localhost:8000 on the big screen (press **F11** for fullscreen). The
 2. A **QR code** appears. The host scans it with their phone camera and sees the answer card. The big screen shows "Phone connected!"
 3. Click **Begin Game** (or tap **Start the game** on the phone). After the 3-2-1 countdown and fanfare, three pictures appear and the 60 seconds begin.
 4. Both teams try to work out the saying. The host reads the answer on the phone, and when a team says it first, taps that team's button. The point is added on the big screen and the answer flashes for about 2 seconds before the next puzzle.
-5. If nobody gets it, tap **Skip**. The phone also has **Pause / Resume**.
+5. If the teams are stuck, tap **💡 1**, **💡 2** or **💡 3** to post a hint on the big screen. Hints reset on every new puzzle. If nobody gets it, tap **Skip**. The phone also has **Pause / Resume**.
 6. When time runs out, the winner is announced. **Play Again** keeps the same phone connection. Starting from the menu creates a new game and a new QR code.
 
 Taps on the phone are tied to the puzzle that was on the card, so a late tap after a skip can't award a point to the wrong puzzle.
@@ -54,6 +55,7 @@ Taps on the phone are tied to the puzzle that was on the card, so a late tap aft
 |---|---|
 | `1` / `2` | Team 1 / Team 2 got it |
 | `S` or `→` | Skip |
+| `H` | Post the next hint |
 | `R` | Reveal answer |
 | `Space` | Pause / resume |
 
@@ -65,6 +67,7 @@ Taps on the phone are tied to the puzzle that was on the card, so a late tap aft
 | `public/host.html`, `host.css`, `host.js` | The host's phone page (answer index card and buttons) |
 | `public/qr.js` | Small dependency-free QR code generator |
 | `public/puzzles.js` | All puzzles, as `[image1, image2, image3, answer]` |
+| `public/hints.js` | The hand-written meaning hint for each puzzle, and the code that builds hints 2 and 3 |
 | `manifest.yml`, `package.json` | Tanzu / Cloud Foundry deployment |
 | `docs/` | Screenshots used in this README |
 
@@ -73,4 +76,4 @@ Open `public/puzzles.js` and add a line to the `easy` or `advanced` list:
 ```js
 ["🐟","💧","❌","Fish out of water"],
 ```
-Use exactly 3 emoji, followed by the answer text.
+Use exactly 3 emoji, followed by the answer text. Then add a one-line meaning for it in `public/hints.js`, under the same answer text, so hint 1 has something to say. Hints 2 and 3 are generated automatically.

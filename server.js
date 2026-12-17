@@ -13,7 +13,7 @@ const MIME = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon"
 };
-const HOST_ACTIONS = new Set(["team1", "team2", "skip", "pause", "begin"]);
+const HOST_ACTIONS = new Set(["team1", "team2", "skip", "pause", "begin", "hint1", "hint2", "hint3"]);
 const MAX_SESSIONS = 200, MAX_HOSTS = 5, MAX_BODY = 8 * 1024;
 const SESSION_TTL = 6 * 3600e3, ORPHAN_TTL = 10 * 60e3;
 
