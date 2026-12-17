@@ -5,4 +5,5 @@ applications:
   instances: 1
   buildpacks:
   - staticfile_buildpack
-  random-route: true
+  routes:
+  - route: rebuspuzzle.apps.west.tnz-field-epc.lvn.broadcom.net

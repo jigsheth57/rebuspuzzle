@@ -18,6 +18,11 @@ Example: 🐟 + 💧 + ❌ → *"Fish out of water"*
 - Puzzles are shuffled and don't repeat within a round
 - **No database and no install**. It runs offline.
 
+## Live on Tanzu Platform
+https://rebuspuzzle.apps.west.tnz-field-epc.lvn.broadcom.net
+
+Deploy with `cf push` (uses `manifest.yml`).
+
 ## How to run
 Either:
 - Double-click `index.html`, or
