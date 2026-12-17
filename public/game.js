@@ -8,6 +8,13 @@
   let timeLeft = ROUND_SECONDS, tick = null;
   let running = false, paused = false, locked = false;
 
+  // phone-host link
+  let phase = "idle";          // idle | lobby | countdown | playing | paused | ended
+  let seq = 0;                 // increments with every new puzzle (guards against stale taps)
+  let rev = 0;                 // increments with every published state
+  let banner = "";
+  let sess = null, es = null, hostCount = 0;
+
   // ---------- Sound (Web Audio, no files needed) ----------
   let ctx;
   function audio() {
@@ -34,8 +41,72 @@
     correct() { beep(784, 0, 0.12, "triangle", 0.3); beep(1175, 0.12, 0.3, "triangle", 0.3); },
     skip() { beep(300, 0, 0.15, "sawtooth", 0.12); },
     tick() { beep(900, 0, 0.06, "square", 0.12); },
+    join() { beep(880, 0, 0.1, "sine", 0.25); beep(1320, 0.1, 0.2, "sine", 0.25); },
     end() { [400, 300, 200].forEach((f, i) => beep(f, i * 0.3, 0.5, "sawtooth", 0.25)); }
   };
+
+  // ---------- Phone host link ----------
+  function publish() {
+    if (!sess) return;
+    const p = deck[idx];
+    const showP = p && (phase === "playing" || phase === "paused");
+    const state = {
+      rev: ++rev, phase, timeLeft, names, scores, seq, locked, banner, mode,
+      puzzle: showP ? { icons: p.slice(0, 3), answer: p[3] } : null
+    };
+    fetch(`/api/screen/${sess.code}/state?key=${sess.key}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state)
+    }).catch(() => {});
+  }
+
+  function closeSession() {
+    if (es) { es.close(); es = null; }
+    if (sess) {
+      fetch(`/api/screen/${sess.code}/close?key=${sess.key}`, { method: "POST" }).catch(() => {});
+      sess = null;
+    }
+    hostCount = 0;
+  }
+
+  // Creates a fresh session (new QR code). Resolves false when no server is available
+  // (e.g. index.html opened straight from disk) so the game still works standalone.
+  async function newSession() {
+    closeSession();
+    try {
+      const r = await fetch("/api/session", { method: "POST" });
+      if (!r.ok) throw new Error("no session");
+      sess = await r.json();
+    } catch (e) { sess = null; updateHostUi(); return false; }
+    es = new EventSource(`/api/screen/${sess.code}/stream?key=${sess.key}`);
+    es.onmessage = ev => {
+      const m = JSON.parse(ev.data);
+      if (m.type === "hosts") {
+        if (m.count > hostCount) sfx.join();
+        hostCount = m.count; updateHostUi(); publish();
+      } else if (m.type === "action") onHostAction(m);
+    };
+    updateHostUi();
+    return true;
+  }
+
+  function updateHostUi() {
+    const ok = hostCount > 0;
+    $("hostStatus").textContent = ok ? "✅ Phone connected!" : "⏳ Waiting for phone…";
+    $("hostStatus").classList.toggle("ok", ok);
+    const pill = $("hostPill");
+    pill.classList.toggle("hidden", !sess);
+    pill.textContent = ok ? "📱 Host phone connected" : "📱 No host phone";
+    pill.classList.toggle("off", !ok);
+  }
+
+  function onHostAction(m) {
+    if (m.action === "begin") { beginCountIn(); return; }
+    if (m.action === "pause") { togglePause(); return; }
+    if (m.seq !== seq) { publish(); return; } // tap meant for an older puzzle: ignore
+    if (m.action === "team1") correct(0);
+    else if (m.action === "team2") correct(1);
+    else if (m.action === "skip") skip();
+  }
 
   // ---------- Setup ----------
   function selectMode(m) {
@@ -59,22 +130,42 @@
   }
 
   // ---------- Game flow ----------
-  function startGame() {
+  // fresh = true for "Start Game" from the menu (new QR code); false for "Play Again".
+  async function startGame(fresh) {
     audio();
     names = [$("name1").value.trim() || "Team 1", $("name2").value.trim() || "Team 2"];
     scores = [0, 0];
     deck = shuffle(window.PUZZLES[mode]); idx = 0;
-    timeLeft = ROUND_SECONDS; running = false; paused = false; locked = true;
+    timeLeft = ROUND_SECONDS; running = false; paused = false; locked = true; banner = "";
     $("tn1").textContent = names[0]; $("tn2").textContent = names[1];
     $("b1").textContent = names[0]; $("b2").textContent = names[1];
     updateScores(); renderTimer();
     $("i0").textContent = $("i1").textContent = $("i2").textContent = "❓";
-    $("answer").textContent = "";
+    $("answer").textContent = ""; $("answer").className = "answer";
     show("game");
+    if (fresh) await newSession();
+    if (sess && hostCount === 0) openLobby();
+    else beginCountIn();
+  }
+
+  function openLobby() {
+    phase = "lobby";
+    $("qr").innerHTML = window.makeQR(sess.hostUrl);
+    $("lobbyUrl").textContent = sess.hostUrl;
+    updateHostUi();
+    $("lobby").classList.remove("hidden");
+    publish();
+  }
+
+  function beginCountIn() {
+    if (phase !== "lobby" && phase !== "idle" && phase !== "ended") return;
+    $("lobby").classList.add("hidden");
+    phase = "countdown"; publish();
     countIn();
   }
 
   function countIn() {
+    audio();
     $("countin").classList.remove("hidden");
     let n = 3;
     $("countnum").textContent = n; sfx.count();
@@ -86,7 +177,7 @@
         $("countnum").textContent = "GO!"; sfx.start();
         setTimeout(() => {
           $("countin").classList.add("hidden");
-          running = true; locked = false;
+          running = true; locked = false; phase = "playing";
           showPuzzle();
           tick = setInterval(onSecond, 1000);
         }, 700);
@@ -99,6 +190,8 @@
     const p = deck[idx];
     for (let i = 0; i < 3; i++) $("i" + i).textContent = p[i];
     $("answer").textContent = ""; $("answer").className = "answer";
+    seq++; banner = "";
+    publish();
   }
 
   function onSecond() {
@@ -106,7 +199,7 @@
     timeLeft--;
     renderTimer();
     if (timeLeft <= 10 && timeLeft > 0) sfx.tick();
-    if (timeLeft <= 0) endGame();
+    if (timeLeft <= 0) endGame(); else publish();
   }
 
   function renderTimer() {
@@ -120,7 +213,7 @@
     $("s1").textContent = scores[0]; $("s2").textContent = scores[1];
   }
 
-  function next() { idx++; showPuzzle(); locked = false; }
+  function next() { idx++; locked = false; showPuzzle(); }
 
   function correct(team) {
     if (!running || paused || locked) return;
@@ -130,6 +223,8 @@
     sfx.correct();
     $("answer").textContent = "✔ " + names[team] + ": " + deck[idx][3];
     $("answer").className = "answer good";
+    banner = "✔ " + names[team] + " +1";
+    publish();
     setTimeout(() => { if (running) next(); }, 2200);
   }
 
@@ -147,27 +242,35 @@
   function togglePause() {
     if (!running) return;
     paused = !paused;
+    phase = paused ? "paused" : "playing";
     $("pause").classList.toggle("hidden", !paused);
+    publish();
   }
 
   function endGame() {
     running = false; clearInterval(tick);
     sfx.end();
-    $("winner").textContent = scores[0] === scores[1] ? "🤝 It's a tie!" :
+    const msg = scores[0] === scores[1] ? "🤝 It's a tie!" :
       "🏆 " + names[scores[0] > scores[1] ? 0 : 1] + " wins!";
+    $("winner").textContent = msg;
     $("f1").textContent = names[0] + ": " + scores[0];
     $("f2").textContent = names[1] + ": " + scores[1];
+    phase = "ended"; banner = msg; timeLeft = 0; publish();
     setTimeout(() => show("result"), 1200);
   }
 
   // ---------- Wire up ----------
-  $("startBtn").onclick = startGame;
-  $("again").onclick = startGame;
-  $("menu").onclick = () => show("setup");
+  $("startBtn").onclick = () => startGame(true);
+  $("again").onclick = () => startGame(false);
+  $("menu").onclick = () => { phase = "idle"; publish(); show("setup"); };
+  $("beginBtn").onclick = beginCountIn;
   $("c1").onclick = () => correct(0);
   $("c2").onclick = () => correct(1);
   $("skip").onclick = skip;
   $("reveal").onclick = reveal;
+  window.addEventListener("pagehide", () => {
+    if (sess) navigator.sendBeacon(`/api/screen/${sess.code}/close?key=${sess.key}`);
+  });
 
   document.addEventListener("keydown", e => {
     if (e.target.tagName === "INPUT") return;

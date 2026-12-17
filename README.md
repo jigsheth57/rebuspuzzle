@@ -4,38 +4,50 @@ A web-based party game where two teams race to guess a well-known English saying
 
 Example: 🐟 + 💧 + ❌ → *"Fish out of water"*
 
-| Setup screen | Game screen |
+| Setup screen | Scan-to-host lobby |
 |---|---|
-| ![Setup](docs/setup.png) | ![Game](docs/game.png) |
+| ![Setup](docs/setup.png) | ![Lobby](docs/lobby.png) |
+
+| Big-screen game | Host's phone (answer index card) |
+|---|---|
+| ![Game](docs/game.png) | <img src="docs/host-phone.png" width="260" alt="Host phone"> |
 
 ## Features
 - **Two teams**, with editable team names and a live score tally
 - **60-second round** with a very large visible countdown and a progress bar. The timer turns red and ticks for the last 10 seconds.
 - **Two modes**: **Easy** (105 puzzles) and **Advanced** (135 puzzles)
 - **Large pictures**, sized to be readable from about 12 feet away on a TV or projector
-- **Host buttons**: mark which team got it right, skip, or reveal the answer
+- **Phone host**: starting a game shows a unique **QR code**. The host scans it and gets an **index-card view of the live answer**, plus buttons to award the point to whichever team answers first, skip, pause, or start the game. The big screen never shows the answer unless you ask for it.
+- **On-screen host buttons** still work too: mark which team got it right, skip, or reveal the answer
 - **Sounds**: a 3-2-1 countdown, a start fanfare, a correct-answer chime, last-10-seconds ticks, and an end buzzer. All are generated in the browser with Web Audio, so there are no audio files.
 - Puzzles are shuffled and don't repeat within a round
-- **No database and no install**. It runs offline.
+- **No database and no `npm install`**. The server uses only Node's built-in modules, and games are kept in memory.
 
 ## Live on Tanzu Platform
 https://rebuspuzzle.apps.west.tnz-field-epc.lvn.broadcom.net
 
-Deploy with `cf push` (uses `manifest.yml`).
+Deploy with `cf push` (uses `manifest.yml` and the Node.js buildpack). Keep it at **1 instance**, because live games are held in that instance's memory.
 
 ## How to run
-Either:
-- Double-click `index.html`, or
-- Run `python3 -m http.server 8000` in this folder and open http://localhost:8000
+Needs Node.js 18 or newer:
+```
+node server.js        # or: npm start
+```
+Open http://localhost:8000 on the big screen (press **F11** for fullscreen). The terminal also prints a network address such as `http://192.168.1.20:8000`.
 
-Press **F11** for fullscreen on a big screen.
+**Phone hosting on your own network:** the phone must be on the **same Wi-Fi** as the computer running the server. The QR code automatically uses the computer's network address instead of `localhost`. If your firewall asks, allow incoming connections for Node. Set `PUBLIC_URL=http://<address>:<port>` if the detected address is wrong, and `PORT` to change the port.
+
+**No phone?** Double-clicking `public/index.html` still works as a standalone game with on-screen buttons. The QR/phone feature needs the server.
 
 ## How to play
 1. Enter team names, choose **Easy** or **Advanced**, and click **Start Game**.
-2. After the 3-2-1 countdown and fanfare, three pictures appear and the 60 seconds begin.
-3. Both teams try to work out the saying. The first team to say it correctly gets the point. The host clicks that team's **got it** button, and the answer flashes for about 2 seconds before the next puzzle.
-4. If nobody gets it, click **Skip**. Click **Answer** to show the solution.
-5. When time runs out, the winner is announced. You can then play again or go back to the menu.
+2. A **QR code** appears. The host scans it with their phone camera and sees the answer card. The big screen shows "Phone connected!"
+3. Click **Begin Game** (or tap **Start the game** on the phone). After the 3-2-1 countdown and fanfare, three pictures appear and the 60 seconds begin.
+4. Both teams try to work out the saying. The host reads the answer on the phone, and when a team says it first, taps that team's button. The point is added on the big screen and the answer flashes for about 2 seconds before the next puzzle.
+5. If nobody gets it, tap **Skip**. The phone also has **Pause / Resume**.
+6. When time runs out, the winner is announced. **Play Again** keeps the same phone connection. Starting from the menu creates a new game and a new QR code.
+
+Taps on the phone are tied to the puzzle that was on the card, so a late tap after a skip can't award a point to the wrong puzzle.
 
 ### Keyboard shortcuts
 | Key | Action |
@@ -48,14 +60,16 @@ Press **F11** for fullscreen on a big screen.
 ## Project structure
 | File | Purpose |
 |---|---|
-| `index.html` | Page layout: setup, game and result screens |
-| `style.css` | Large-format styling that scales with screen size |
-| `game.js` | Game logic: timer, scoring, sounds, controls |
-| `puzzles.js` | All puzzles, as `[image1, image2, image3, answer]` |
+| `server.js` | Static file server plus the relay between big screen and host phone (Server-Sent Events + POST) |
+| `public/index.html`, `style.css`, `game.js` | Big-screen game: setup, lobby/QR, timer, scoring, sounds |
+| `public/host.html`, `host.css`, `host.js` | The host's phone page (answer index card and buttons) |
+| `public/qr.js` | Small dependency-free QR code generator |
+| `public/puzzles.js` | All puzzles, as `[image1, image2, image3, answer]` |
+| `manifest.yml`, `package.json` | Tanzu / Cloud Foundry deployment |
 | `docs/` | Screenshots used in this README |
 
 ## Adding your own puzzles
-Open `puzzles.js` and add a line to the `easy` or `advanced` list:
+Open `public/puzzles.js` and add a line to the `easy` or `advanced` list:
 ```js
 ["🐟","💧","❌","Fish out of water"],
 ```

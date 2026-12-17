@@ -63,3 +63,18 @@ footer { width: 100%; display: flex; gap: 1.5vw; padding: 1vh 2vw 2vh; }
 #winner { font-size: 8vw; color: #ffd84d; }
 .final { display: flex; gap: 4vw; font-size: 4vw; }
 .final span { padding: 2vh 3vw; border-radius: 2vw; background: #2c3e66; }
+
+/* host lobby (QR code) */
+.lobbybox { display: flex; flex-direction: column; align-items: center; gap: 1.6vh; font-size: 2vw; font-weight: 600; }
+.lobbybox h2 { font-size: 4.6vw; }
+.lobbybox p { font-weight: 400; opacity: .85; }
+#qr { width: min(46vh, 34vw); height: min(46vh, 34vw); background: #fff; border-radius: 1.5vw; padding: .8vw; }
+#qr svg { width: 100%; height: 100%; display: block; }
+#lobbyUrl { font-size: 1.2vw; font-weight: 400; opacity: .6; word-break: break-all; max-width: 60vw; }
+#hostStatus { font-size: 2.8vw; color: #ffd84d; }
+#hostStatus.ok { color: #5dff9a; }
+.lobbybox .big { font-size: 3vw; padding: 1.4vh 3vw; }
+.pill { position: absolute; top: .6vh; left: 50%; transform: translateX(-50%); font-size: 1.2vw; padding: .3vh 1vw; border-radius: 2vw; background: #1e7a46; z-index: 5; white-space: nowrap; }
+.pill.off { background: #5a3a3a; opacity: .85; }
+#game { position: relative; }
+#lobby { background: rgba(10, 18, 36, .98); }

@@ -1,9 +1,11 @@
 ---
 applications:
 - name: rebuspuzzle
-  memory: 64M
+  memory: 128M
+  # Games live in memory, so keep a single instance.
   instances: 1
   buildpacks:
-  - staticfile_buildpack
+  - nodejs_buildpack
+  command: node server.js
   routes:
   - route: rebuspuzzle.apps.west.tnz-field-epc.lvn.broadcom.net

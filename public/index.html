@@ -53,6 +53,17 @@
   </footer>
 
   <div id="pause" class="overlay hidden"><div>⏸ PAUSED<small>Press Space to resume</small></div></div>
+  <div id="lobby" class="overlay hidden">
+    <div class="lobbybox">
+      <h2>📱 Scan to be the Host</h2>
+      <p>The host's phone shows each answer and awards the points.</p>
+      <div id="qr"></div>
+      <div id="lobbyUrl"></div>
+      <div id="hostStatus">⏳ Waiting for phone…</div>
+      <button id="beginBtn" class="big start">▶ Begin Game</button>
+    </div>
+  </div>
+  <div id="hostPill" class="pill hidden"></div>
   <div id="countin" class="overlay hidden"><div id="countnum">3</div></div>
 </section>
 
@@ -67,6 +78,7 @@
 </section>
 
 <script src="puzzles.js"></script>
+<script src="qr.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
