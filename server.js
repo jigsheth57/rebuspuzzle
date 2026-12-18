@@ -11,7 +11,8 @@ const PORT = process.env.PORT || 8000;
 const PUBLIC = path.join(__dirname, "public");
 const MIME = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon"
+  ".css": "text/css; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon",
+  ".woff2": "font/woff2", ".json": "application/json", ".webp": "image/webp", ".jpg": "image/jpeg"
 };
 const HOST_ACTIONS = new Set(["team1", "team2", "skip", "pause", "begin", "hint1", "hint2", "hint3"]);
 const MAX_SESSIONS = 200, MAX_HOSTS = 5, MAX_BODY = 8 * 1024;

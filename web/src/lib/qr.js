@@ -1,6 +1,6 @@
 // Minimal dependency-free QR Code generator (byte mode, error correction M, versions 1-10).
 // Usage: makeQR("https://example.com") -> SVG markup string.
-(function (root) {
+const makeQR = (function () {
   "use strict";
   var ECC_PER_BLOCK = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26]; // level M
   var NUM_BLOCKS    = [-1,  1,  1,  1,  2,  2,  4,  4,  4,  5,  5]; // level M
@@ -236,6 +236,7 @@
       '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
   }
 
-  root.makeQR = makeQR;
-  if (typeof module !== "undefined") module.exports = makeQR;
-})(typeof window !== "undefined" ? window : globalThis);
+  return makeQR;
+})();
+
+export default makeQR;

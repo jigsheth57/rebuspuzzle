@@ -1,5 +1,5 @@
 // Each puzzle: [image1, image2, image3, answer]
-window.PUZZLES = {
+export const PUZZLES = {
   easy: [
     ["🐟","💧","❌","Fish out of water"],
     ["⏰","💸","⏳","Time is money"],

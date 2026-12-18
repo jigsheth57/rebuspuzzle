@@ -2,7 +2,7 @@
 //   Hint 1: what the saying MEANS (hand-written below)
 //   Hint 2: number of words and the first letter
 //   Hint 3: about half of the words shown, the rest as blanks
-window.HINT_MEANINGS = {
+export const HINT_MEANINGS = {
   // ---- easy ----
   "Fish out of water": "Feeling uncomfortable in a new place",
   "Time is money": "Don't waste time. It is valuable",
@@ -249,12 +249,12 @@ window.HINT_MEANINGS = {
 };
 
 // Returns [hint1, hint2, hint3] for an answer.
-window.buildHints = function (answer) {
+export function buildHints(answer) {
   const words = answer.split(/\s+/);
   const n = words.length;
   const mask = w => w.replace(/[A-Za-z0-9]/g, "_").split("").join(" ");
 
-  const h1 = window.HINT_MEANINGS[answer] || "Think about everyday life";
+  const h1 = HINT_MEANINGS[answer] || "Think about everyday life";
   const first = answer.charAt(0).toUpperCase();
   const h2 = n + (n === 1 ? " word" : " words") + ", starting with “" + first + "”";
 
@@ -266,4 +266,4 @@ window.buildHints = function (answer) {
     h3 = words.map((w, i) => (i < shown ? w : mask(w))).join("   ");
   }
   return [h1, h2, h3];
-};
+}

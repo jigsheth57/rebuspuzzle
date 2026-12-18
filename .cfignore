@@ -3,4 +3,7 @@ docs
 README.md
 manifest.yml
 .cfignore
+.gitignore
 node_modules
+web
+test
